@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>工具台 · 科学探险家</title>
+<meta name="description" content="科学探险家的工具台：学生闯关、教师课堂工具、物联网大屏、问卷调研，一站直达。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔭</text></svg>">
+<meta property="og:title" content="工具台 · 科学探险家">
+<meta property="og:description" content="学生闯关 · 教师课堂 · 物联网大屏 · 问卷，一站直达">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kexvefuxi.cn/tools/">
+<style>
+:root{
+  --ink:#4A5568; --ink-l:#8592A6; --ink-h:#2D3748;
+  --card:rgba(255,255,255,.95); --line:rgba(74,85,104,.13);
+  --shadow:0 4px 18px rgba(120,140,170,.10);
+  --shadow-h:0 10px 28px rgba(120,140,170,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  color:var(--ink);min-height:100vh;line-height:1.6;
+  background:
+    radial-gradient(1000px 560px at 6% -10%,#EAF3FB 0%,transparent 58%),
+    radial-gradient(900px 520px at 98% 2%,#EAF7F0 0%,transparent 56%),
+    radial-gradient(860px 560px at 50% 104%,#FBF3E8 0%,transparent 58%),
+    #FFFEFC;
+  background-attachment:fixed;padding:0 16px 52px;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1000px;margin:0 auto}
+header{text-align:center;padding:44px 0 18px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 15px;font-size:12.5px;color:var(--ink-l);margin-bottom:14px;box-shadow:var(--shadow)}
+h1{font-size:clamp(24px,4.8vw,34px);font-weight:800;margin:0 0 8px;color:var(--ink-h);letter-spacing:-.4px}
+h1 .em{background:linear-gradient(96deg,#5AA9E6,#7BD3A8 52%,#F2B36A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:14px;color:var(--ink-l);margin:0}
+.sub b{color:var(--ink)}
+.herolink{display:inline-block;margin-top:12px;font-size:12.5px;color:var(--ink-l);text-decoration:none;border-bottom:1px dotted var(--line)}
+.herolink:hover{color:var(--ink)}
+
+.nav{display:flex;gap:7px;overflow-x:auto;padding:8px 2px 6px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;box-shadow:var(--shadow);white-space:nowrap;transition:.15s}
+.nav a:hover{border-color:var(--ink-l);transform:translateY(-1px)}
+.nd{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+
+.group{margin-top:24px}
+.ghead{display:flex;align-items:center;gap:9px;margin:0 0 12px;padding:0 4px}
+.gdot{width:11px;height:11px;border-radius:50%;flex:none}
+.gtitle{font-size:15.5px;font-weight:700;color:var(--ink-h)}
+.gcount{font-size:12px;color:var(--ink-l);background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:12px}
+.card{
+  position:relative;display:flex;flex-direction:column;
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:16px 16px 14px;box-shadow:var(--shadow);overflow:hidden;text-decoration:none;color:inherit;
+  transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s,border-color .18s;
+}
+.card::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--accent);opacity:.85}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-h);border-color:var(--accent)}
+.card.soon{opacity:.55;pointer-events:none}
+.card.soon::before{background:#B4B2A9}
+.ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--tint);margin-bottom:10px}
+.name{font-size:15.5px;font-weight:700;color:var(--ink-h);margin:0 0 4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tag{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--tint);color:var(--accent)}
+.tag.scr{background:#EDF4FF;color:#1B4F96}
+.desc{font-size:12.8px;color:var(--ink-l);margin:0 0 10px;flex:1;min-height:36px}
+.dom{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--accent);background:var(--tint);border-radius:6px;padding:2px 7px;align-self:flex-start}
+.card.soon .dom{background:#F1EFE8;color:#888780}
+
+footer{text-align:center;margin-top:38px;font-size:12px;color:var(--ink-l);line-height:1.9}
+footer a{color:var(--ink-l);text-decoration:none;border-bottom:1px dotted var(--line)}
+@media(max-width:560px){header{padding:30px 0 12px}.grid{grid-template-columns:1fr}.desc{min-height:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge">🔭 学生闯关 · 教师课堂 · 物联网 · 大屏</div>
+    <h1>科学<span class="em">探险家</span> · 工具台</h1>
+    <p class="sub">已收录 <b id="cnt">0</b> 个入口 · 其中 <b id="scrCnt">0</b> 个可投大屏</p>
+    <a class="herolink" href="https://kexvefuxi.cn/">← 回学生首页（答题闯关）</a>
+  </header>
+
+  <nav class="nav" id="nav"></nav>
+  <main id="main"></main>
+
+  <footer>
+    <div><b>科学探险家 · 工具台</b> · 谭政 制作</div>
+    <div>教师工具主站在 <a href="https://xixitime.cn/" target="_blank" rel="noopener">西习时光</a>，本页为同源镜像入口</div>
+    <div>涉及学生的页面不对外展示名单与成绩明细，需教师口令</div>
+  </footer>
+</div>
+
+<script>
+/* 说明：本页是 xixitime.cn 首页 GROUPS 的镜像（同一批工具）。
+   改动请以 xixitime 首页为准，再同步到本文件；这里只保留必要字段，不带技能包下载。 */
+var API = 'https://xixitime.cn';
+var GROUPS = [
+  { name:'学生用', accent:'#2F80C9', tint:'#EAF3FB', items:[
+    { icon:'🔭', name:'科学探险家（学生端）', tag:'主入口', path:'https://kexvefuxi.cn/',
+      desc:'科学复习闯关：答题、装备、背包、爬塔、天梯排名，学生账号登录' },
+    { icon:'⚔️', name:'数学勇者大冒险', path:API+'/shuxue/game/',
+      desc:'人教版五年级 15 单元 105 题打怪闯关，含错题本' },
+    { icon:'🎲', name:'24 点决斗', path:'https://api.kexvefuxi.cn/dian24/',
+      desc:'60 秒拼算式凑 24，四档难度，云端排行榜' },
+    { icon:'🏅', name:'数学文化节 · 数智争锋', path:'https://api.kexvefuxi.cn/mathfest/',
+      desc:'口算 / 数独 / 华容道 / 数方 / 聪明格等七个年级模块' },
+    { icon:'🏡', name:'家乡文化二维码', path:'https://api.kexvefuxi.cn/qr2/',
+      desc:'21 个崇左主题，拼句生成二维码，扫码看作品墙并互评' }
+  ]},
+  { name:'教师课堂', accent:'#2E8B57', tint:'#EAF7F0', items:[
+    { icon:'🧭', name:'数学断点诊断', tag:'AI', path:'https://api.kexvefuxi.cn/math-diag/',
+      desc:'870 个知识点顺先修链追断点，拍照识别错题，出可执行补漏清单' },
+    { icon:'🎮', name:'英语互动课堂', path:API+'/yingyu/game/',
+      desc:'外研版三上四上 12 单元，5 类游戏 + 计时器点名计分' },
+    { icon:'🔬', name:'科学工作台 · 教案版', path:API+'/kexue/',
+      desc:'教科版四上五上全册 52 份教案，随备随查' },
+    { icon:'🖼️', name:'优秀作品馆', path:API+'/meishu/',
+      desc:'全校学生作品墙，家长按班级+姓名看自家孩子作品' },
+    { icon:'💧', name:'呐喊喷泉', path:API+'/xinli/',
+      desc:'声音驱动的虚拟喷泉，心理课与班会破冰' }
+  ]},
+  { name:'教务与大屏', accent:'#B7791F', tint:'#FBF3DF', items:[
+    { icon:'🖥', name:'大屏总控台', tag:'总入口', path:API+'/screen/',
+      desc:'所有能投屏的页面集中一页，课前点一下就能上大屏' },
+    { icon:'🏫', name:'晨午检 · 考勤系统', tag:'实时', path:API+'/checkin/', screen:API+'/checkin/index.html',
+      desc:'各班上报进度四色矩阵，大屏不出现姓名与病症，数据加密可回档' },
+    { icon:'🌱', name:'智慧种植农场', tag:'实时', path:API+'/zhongzhi/', screen:API+'/zhongzhi/',
+      desc:'K10 土壤/温度/光照实时曲线，一键浇水与自动灌溉' },
+    { icon:'📈', name:'成绩分析系统', path:API+'/fenxi/',
+      desc:'Excel 一键导入，出区教研小题分析表与学校质量分析表' },
+    { icon:'🎯', name:'社团选课系统', path:API+'/she/',
+      desc:'家长按班级+姓名抢名额，全校名单校验防超额' },
+    { icon:'📅', name:'智能排课系统', path:API+'/paike/',
+      desc:'39 个班一键排课，防撞课、教研避让、合堂大课' }
+  ]},
+  { name:'问卷与 AI', accent:'#7C6BD6', tint:'#EFECFB', items:[
+    { icon:'🗂', name:'问卷中心', tag:'NEW', path:API+'/survey/',
+      desc:'家长关切、科技节三份、家乡文化课问卷，匿名填写 + 实时看板' },
+    { icon:'🗣', name:'数字人对话 · 苏轼 / 赵校长', path:API+'/sushi/',
+      desc:'语音或打字都能聊，19 条内置问答讲学校与 AI 教育' },
+    { icon:'🎓', name:'AI 考证自习室', path:API+'/kaoshi/',
+      desc:'AI 产品经理 78 题、数据分析师 88 题，模拟考 + 错题本' },
+    { icon:'🐰', name:'哒哒工作台', path:API+'/dada/',
+      desc:'13 个效率模块：今日计划、教研助手、课程表、家校沟通等' }
+  ]}
+];
+
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+function render(){
+  var live=0, scr=0, html='', nav='';
+  GROUPS.forEach(function(g, gi){
+    var onN=g.items.filter(function(i){return i.path;}).length;
+    live+=onN;
+    nav += '<a href="#g'+gi+'"><span class="nd" style="background:'+g.accent+'"></span>'+esc(g.name)+'</a>';
+    var cards = g.items.map(function(it){
+      var on=!!it.path, hasScr=on && !!it.screen;
+      if (hasScr) scr++;
+      var host = it.path.replace(/^https?:\/\//,'').replace(/\/$/,'').split('/')[0];
+      return '<a class="card'+(on?'':' soon')+'" style="--accent:'+g.accent+';--tint:'+g.tint+'"'
+        + (on?' href="'+esc(it.path)+'" target="_blank" rel="noopener noreferrer"':'')+'>'
+        + '<div class="ic">'+it.icon+'</div>'
+        + '<div class="name">'+esc(it.name)
+        + (it.tag?'<span class="tag">'+esc(it.tag)+'</span>':'')
+        + (hasScr?'<span class="tag scr">可投屏</span>':'')
+        + '</div>'
+        + '<p class="desc">'+esc(it.desc)+'</p>'
+        + '<span class="dom">'+esc(on?host:'待建')+'</span>'
+        + '</a>';
+    }).join('');
+    html += '<section class="group" id="g'+gi+'"><div class="ghead">'
+      + '<span class="gdot" style="background:'+g.accent+'"></span>'
+      + '<span class="gtitle">'+esc(g.name)+'</span>'
+      + '<span class="gcount">'+onN+' / '+g.items.length+'</span>'
+      + '</div><div class="grid">'+cards+'</div></section>';
+  });
+  document.getElementById('main').innerHTML=html;
+  document.getElementById('nav').innerHTML=nav;
+  document.getElementById('cnt').textContent=live;
+  document.getElementById('scrCnt').textContent=scr;
+}
+render();
+</script>
+</body>
+</html>
