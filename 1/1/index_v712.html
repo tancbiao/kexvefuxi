@@ -1191,6 +1191,70 @@
 }
 .course-card .grade-icon { font-size: 2.5em; margin-bottom: 8px; }
 .course-card .grade-name { font-size: 1.2em; font-weight: 700; margin-bottom: 4px; }
+
+/* ====== 探索中心（科学实验 / 数据大屏 / 学科拓展） ====== */
+.explore-wrap { max-width: 720px; margin: 26px auto 0; }
+.explore-title {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 1.02em; font-weight: 700; color: rgba(255,255,255,.92);
+  margin: 0 0 12px; padding-left: 2px; letter-spacing: .5px;
+}
+.explore-title::after {
+  content: ""; flex: 1; height: 1px;
+  background: linear-gradient(90deg, rgba(255,255,255,.22), transparent);
+}
+.explore-title .et-ico { font-size: 1.15em; }
+.explore-title .et-tip {
+  font-size: .72em; font-weight: 400; color: rgba(255,255,255,.45);
+  letter-spacing: 0;
+}
+.explore-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 12px;
+}
+.explore-card {
+  position: relative; display: flex; flex-direction: column;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 14px; padding: 15px 14px 13px;
+  text-decoration: none; color: inherit; cursor: pointer;
+  transition: transform .22s cubic-bezier(.2,.8,.3,1), box-shadow .22s, border-color .22s, background .22s;
+  overflow: hidden;
+}
+.explore-card::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 3px;
+  background: var(--ec, #6FAE7A); opacity: .9;
+}
+.explore-card:hover {
+  background: rgba(255,255,255,.14);
+  border-color: var(--ec, #6FAE7A);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 26px rgba(0,0,0,.32);
+}
+.explore-card .ec-ico {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; margin-bottom: 9px;
+  background: color-mix(in srgb, var(--ec, #6FAE7A) 22%, transparent);
+}
+.explore-card .ec-name {
+  font-size: .92em; font-weight: 700; color: #fff;
+  margin: 0 0 3px; line-height: 1.35;
+}
+.explore-card .ec-desc {
+  font-size: .73em; color: rgba(255,255,255,.52);
+  line-height: 1.55; margin: 0;
+}
+.explore-card .ec-badge {
+  position: absolute; top: 10px; right: 10px;
+  font-size: .62em; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ec, #6FAE7A) 30%, transparent);
+  color: #fff; letter-spacing: .3px;
+}
+@media (max-width: 560px) {
+  .explore-grid { grid-template-columns: repeat(2, 1fr); }
+  .explore-card .ec-desc { display: none; }
+}
 .course-card .grade-sub {
   display: flex; gap: 8px; justify-content: center; margin-top: 8px;
 }
@@ -2120,6 +2184,82 @@
       </div>
     </div>
   </div>
+
+  <!-- ====== 探索中心：科学实验 / 数据大屏 / 学科拓展 ====== -->
+  <div class="explore-wrap">
+    <h3 class="explore-title">
+      <span class="et-ico">🧭</span>探索中心
+      <span class="et-tip">学完接着玩，玩着就懂了</span>
+    </h3>
+    <div class="explore-grid">
+
+      <a class="explore-card" style="--ec:#4EA8DE"
+         href="https://xixitime.cn/circuit/" target="_blank" rel="noopener">
+        <span class="ec-badge">动手</span>
+        <div class="ec-ico">⚡</div>
+        <p class="ec-name">电路乐园</p>
+        <p class="ec-desc">拖元件、连导线，点亮小灯泡</p>
+      </a>
+
+      <a class="explore-card" style="--ec:#5B8DEF"
+         href="https://xixitime.cn/jixie/" target="_blank" rel="noopener">
+        <span class="ec-badge">3D</span>
+        <div class="ec-ico">⚖️</div>
+        <p class="ec-name">杠杆与机械</p>
+        <p class="ec-desc">改支点、加砝码，看谁更省力</p>
+      </a>
+
+      <a class="explore-card" style="--ec:#3FA796"
+         href="https://xixitime.cn/earth/" target="_blank" rel="noopener">
+        <span class="ec-badge">3D</span>
+        <div class="ec-ico">🌏</div>
+        <p class="ec-name">地球运动</p>
+        <p class="ec-desc">转一转，看懂昼夜与四季</p>
+      </a>
+
+      <a class="explore-card" style="--ec:#9B7EDE"
+         href="https://xixitime.cn/molecule/" target="_blank" rel="noopener">
+        <span class="ec-badge">3D</span>
+        <div class="ec-ico">🧬</div>
+        <p class="ec-name">分子结构</p>
+        <p class="ec-desc">把分子拆开转着看</p>
+      </a>
+
+      <a class="explore-card" style="--ec:#5EA469"
+         href="https://xixitime.cn/zhongzhi/" target="_blank" rel="noopener">
+        <span class="ec-badge">实时</span>
+        <div class="ec-ico">🌱</div>
+        <p class="ec-name">智慧农场大屏</p>
+        <p class="ec-desc">K10 采的土壤温度光照，实时在跳</p>
+      </a>
+
+      <a class="explore-card" style="--ec:#E08A4B"
+         href="https://api.kexvefuxi.cn/math-diag/" target="_blank" rel="noopener">
+        <span class="ec-badge">AI</span>
+        <div class="ec-ico">🧭</div>
+        <p class="ec-name">数学断点诊断</p>
+        <p class="ec-desc">找到卡在哪一层，再决定练什么</p>
+      </a>
+
+      <a class="explore-card" style="--ec:#C97BA8"
+         href="https://xixitime.cn/kexue/" target="_blank" rel="noopener">
+        <span class="ec-badge">教案</span>
+        <div class="ec-ico">🔬</div>
+        <p class="ec-name">科学工作台</p>
+        <p class="ec-desc">四上五上全册教案，随备随查</p>
+      </a>
+
+      <a class="explore-card" style="--ec:#7A8B99"
+         href="https://kexvefuxi.cn/tools/" target="_blank" rel="noopener">
+        <span class="ec-badge">全部</span>
+        <div class="ec-ico">🧰</div>
+        <p class="ec-name">更多工具</p>
+        <p class="ec-desc">20 个入口一页直达</p>
+      </a>
+
+    </div>
+  </div>
+
   <div style="text-align:center;">
     <button class="course-logout" onclick="logout()">🚪 退出登录</button>
   </div>
