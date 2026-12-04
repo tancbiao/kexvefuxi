@@ -2898,7 +2898,7 @@ function renderLevelGrid() {
       const card = document.createElement('div');
       card.className = `level-card ${completed ? 'completed' : ''}`;
       card.style.setProperty('--card-color', unitKey === 'unit1' ? '#4caf50' : unitKey === 'unit2' ? '#f59e0b' : unitKey === 'unit3' ? '#3b82f6' : '#10b981');
-      card.onclick = () => startLesson(lesson);
+      card.onclick = () => startLesson(lesson, unitKey);
       card.innerHTML = `
         <div class="level-icon">${lesson.icon}</div>
         <div class="level-name">${lesson.name}</div>
@@ -3085,8 +3085,12 @@ function shuffleQuestionOptions(q) {
   };
 }
 
-function startLesson(lesson) {
+function startLesson(lesson, unitKey) {
   gameState.currentLesson = lesson;
+  // ★ 修复：记录当前单元与课名，供错题归属使用（此前 currentUnit 从未赋值 → 错题永远「未知课程」）
+  gameState.currentLessonId = lesson && lesson.id ? lesson.id : '';
+  gameState.currentLessonName = lesson && lesson.name ? lesson.name : '';
+  if (unitKey) gameState.currentUnit = unitKey;
   gameState.currentQuestion = 0;
   gameState.correctCount = 0;
   gameState.currentStreak = 0;
@@ -5058,7 +5062,7 @@ function recordWrongQuestion(q, correctAnswer) {
   // 构建错题记录
   const record = {
     unitId: gameState.currentUnit || 1,
-    lessonId: gameState.currentLesson,
+    lessonId: getCurrentLessonId(),
     lessonName: getCurrentLessonName(),
     studentName: gameState.studentName || gameState.studentId || '',
     question: q.q || q.question,
@@ -5087,12 +5091,16 @@ function recordWrongQuestion(q, correctAnswer) {
 }
 
 function getCurrentLessonName() {
-  const bank = questionData;
-  if (!bank || !gameState.currentUnit || !gameState.currentLesson) return '未知课程';
-  const unit = bank[gameState.currentUnit];
-  if (!unit || !unit.lessons) return '未知课程';
-  const lesson = unit.lessons[gameState.currentLesson];
-  return lesson ? lesson.name : '未知课程';
+  // 优先用 startLesson 时记录的真实课名（最可靠）
+  if (gameState.currentLessonName) return gameState.currentLessonName;
+  const lesson = gameState.currentLesson;
+  return (lesson && lesson.name) ? lesson.name : '未知课程';
+}
+
+function getCurrentLessonId() {
+  if (gameState.currentLessonId) return gameState.currentLessonId;
+  const lesson = gameState.currentLesson;
+  return (lesson && lesson.id) ? lesson.id : '';
 }
 
 function showWrongQuestions() {
