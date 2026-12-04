@@ -1813,6 +1813,74 @@
   }
   .danmaku-toggle:hover { border-color: rgba(255,255,255,0.4); }
   .danmaku-toggle.off { color: #888; text-decoration: line-through; }
+
+  /* ========== 🆕 反馈系统 ========== */
+  .feedback-fab {
+    position: fixed; left: 16px; bottom: 88px; z-index: 99;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff; font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 20px rgba(102,126,234,.45);
+    cursor: pointer; pointer-events: auto;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .feedback-fab:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 10px 26px rgba(102,126,234,.55); }
+  .fb-overlay {
+    position: fixed; inset: 0; z-index: 3000;
+    background: rgba(10,15,25,.72); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .fb-overlay.show { display: flex; }
+  .fb-card {
+    background: #232a36; border: 1px solid rgba(255,255,255,.12);
+    border-radius: 18px; padding: 20px 22px; width: 100%; max-width: 440px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5);
+  }
+  .fb-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .fb-title { font-size: 1.05em; font-weight: 700; color: #fff; }
+  .fb-close {
+    background: none; border: none; color: rgba(255,255,255,.5);
+    font-size: 1.1em; cursor: pointer; padding: 4px 8px;
+  }
+  .fb-close:hover { color: #fff; }
+  .fb-sub { font-size: .8em; color: rgba(255,255,255,.45); margin: 0 0 14px; line-height: 1.6; }
+  .fb-kinds { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .fb-kind {
+    font-size: .78em; padding: 6px 14px; border-radius: 999px;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    color: rgba(255,255,255,.7); cursor: pointer; font-family: inherit;
+    transition: all .18s;
+  }
+  .fb-kind:hover { border-color: rgba(255,255,255,.3); }
+  .fb-kind.on {
+    background: linear-gradient(135deg,#667eea,#764ba2); color: #fff;
+    border-color: transparent; box-shadow: 0 3px 12px rgba(102,126,234,.4);
+  }
+  .fb-text {
+    width: 100%; min-height: 110px; resize: vertical;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 12px; padding: 12px 14px;
+    color: #fff; font-size: .88em; line-height: 1.65;
+    font-family: inherit; outline: none; box-sizing: border-box;
+  }
+  .fb-text:focus { border-color: #667eea; }
+  .fb-text::placeholder { color: rgba(255,255,255,.28); }
+  .fb-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .fb-count { font-size: .74em; color: rgba(255,255,255,.35); }
+  .fb-send {
+    font-size: .84em; padding: 9px 26px; border-radius: 10px; border: none;
+    background: linear-gradient(135deg,#667eea,#764ba2); color: #fff;
+    cursor: pointer; font-family: inherit; font-weight: 600;
+    transition: transform .18s, box-shadow .18s;
+  }
+  .fb-send:hover { transform: translateY(-1px); box-shadow: 0 5px 16px rgba(102,126,234,.45); }
+  .fb-send:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .fb-ok {
+    display: none; text-align: center; padding: 18px 0 6px;
+    color: #6ee7a8; font-size: .9em; font-weight: 600;
+  }
+  .fb-ok.show { display: block; }
   /* 🆕 v714: 探索浮动文字 */
   @keyframes floatUp {
     0% { opacity: 1; transform: translate(-50%, 0); }
@@ -1937,6 +2005,30 @@
 </div>
 <!-- 🆕 v714: 弹幕开关 -->
 <div class="danmaku-toggle" id="danmakuToggle" onclick="toggleDanmaku()" title="点击开关弹幕">弹幕 ON</div>
+<!-- 🆕 反馈按钮 -->
+<div class="feedback-fab" id="feedbackFab" onclick="openFeedback()" title="提个建议">💬</div>
+
+<!-- 🆕 反馈弹窗 -->
+<div class="fb-overlay" id="fbOverlay">
+  <div class="fb-card">
+    <div class="fb-head">
+      <span class="fb-title">💬 说点什么</span>
+      <button class="fb-close" onclick="closeFeedback()">✕</button>
+    </div>
+    <p class="fb-sub">用着不顺手？想到新点子？都告诉我，我会看。</p>
+    <div class="fb-kinds">
+      <button class="fb-kind on" data-kind="bug" onclick="pickKind(this)">🐞 有问题</button>
+      <button class="fb-kind" data-kind="idea" onclick="pickKind(this)">💡 加个功能</button>
+      <button class="fb-kind" data-kind="praise" onclick="pickKind(this)">👍 挺好用</button>
+    </div>
+    <textarea class="fb-text" id="fbText" maxlength="500" placeholder="比如：某个题目的答案好像不对 / 希望加个错题打印 / 爬塔太难了…"></textarea>
+    <div class="fb-foot">
+      <span class="fb-count"><span id="fbCount">0</span>/500</span>
+      <button class="fb-send" id="fbSend" onclick="submitFeedback()">发送</button>
+    </div>
+    <div class="fb-ok" id="fbOk">✅ 收到啦，谢谢！</div>
+  </div>
+</div>
 <div class="particles" id="particles"></div>
 
 <div class="game-container">
@@ -4365,6 +4457,92 @@ function loadDanmakuSetting() {
 function toggleOnlineDetail() {
   showToast('当前 ' + (document.getElementById('onlineCount')?.textContent || '?') + '，弹幕飘过的是同学们的实时动态', 'info', 3000);
 }
+
+// ====== 🆕 反馈系统 ======
+var _fbKind = 'bug';
+
+function openFeedback() {
+  var ov = document.getElementById('fbOverlay');
+  if (!ov) return;
+  ov.classList.add('show');
+  document.getElementById('fbOk').classList.remove('show');
+  var t = document.getElementById('fbText');
+  if (t) { t.value = ''; t.focus(); }
+  document.getElementById('fbCount').textContent = '0';
+  document.getElementById('fbSend').disabled = false;
+  document.getElementById('fbSend').textContent = '发送';
+}
+
+function closeFeedback() {
+  var ov = document.getElementById('fbOverlay');
+  if (ov) ov.classList.remove('show');
+}
+
+function pickKind(btn) {
+  _fbKind = btn.getAttribute('data-kind') || 'bug';
+  var all = document.querySelectorAll('.fb-kind');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('on');
+  btn.classList.add('on');
+}
+
+function submitFeedback() {
+  var t = document.getElementById('fbText');
+  var txt = (t && t.value || '').trim();
+  if (!txt) { showToast('写点什么再发吧～', 'warn', 2000); return; }
+
+  var btn = document.getElementById('fbSend');
+  btn.disabled = true;
+  btn.textContent = '发送中…';
+
+  var payload = {
+    kind: _fbKind,
+    text: txt,
+    studentId: (gameState.studentId && !gameState.isGuest) ? gameState.studentId : '',
+    name: (gameState.studentName && gameState.studentName !== '游客') ? gameState.studentName : '',
+    page: location.pathname
+  };
+
+  fetch(API_BASE + '/feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+    .then(function(r) { return r.json(); })
+    .then(function(j) {
+      if (j && j.ok) {
+        document.getElementById('fbOk').classList.add('show');
+        if (t) t.value = '';
+        document.getElementById('fbCount').textContent = '0';
+        setTimeout(closeFeedback, 1400);
+      } else {
+        showToast('没发出去，稍后再试', 'error', 2500);
+        btn.disabled = false;
+        btn.textContent = '发送';
+      }
+    })
+    .catch(function() {
+      showToast('网络不好，稍后再试', 'error', 2500);
+      btn.disabled = false;
+      btn.textContent = '发送';
+    });
+}
+
+// 字数统计
+document.addEventListener('DOMContentLoaded', function() {
+  var t = document.getElementById('fbText');
+  if (t) {
+    t.addEventListener('input', function() {
+      var n = document.getElementById('fbCount');
+      if (n) n.textContent = String(t.value.length);
+    });
+  }
+  var ov = document.getElementById('fbOverlay');
+  if (ov) {
+    ov.addEventListener('click', function(e) {
+      if (e.target === ov) closeFeedback();
+    });
+  }
+});
 
 // ====== 🆕 v714: 探索积分系统（零惩罚） ======
 
