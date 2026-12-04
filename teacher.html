@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>教师看板 · 科学探险家</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="https://xixitime.cn/assets/og2/favicon-32.png">
+<style>
+:root{
+  --ink:#3D4A5C; --ink-l:#8290A3; --ink-h:#25303D;
+  --good:#2A9D8F; --warn:#E0A22B; --bad:#C0392B;
+  --line:#E4EAF0; --bg:#F6F8FB; --card:#fff;
+  --shadow:0 2px 10px rgba(60,90,130,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.6;
+  -webkit-font-smoothing:antialiased;font-size:14px;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 60px}
+
+/* 登录 */
+#login{position:fixed;inset:0;background:linear-gradient(150deg,#EAF2FB,#F6F8FB 45%,#FBF3E8);
+  display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.login-card{background:#fff;border-radius:20px;padding:34px 30px;width:100%;max-width:380px;
+  box-shadow:0 12px 40px rgba(60,90,130,.14);text-align:center}
+.login-card .ico{font-size:38px;margin-bottom:6px}
+.login-card h1{font-size:20px;margin:0 0 4px;color:var(--ink-h)}
+.login-card p{font-size:12.5px;color:var(--ink-l);margin:0 0 20px}
+.login-card input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:11px;
+  font-size:15px;text-align:center;letter-spacing:3px;outline:none;font-family:inherit}
+.login-card input:focus{border-color:var(--good);box-shadow:0 0 0 3px rgba(42,157,143,.12)}
+.login-card button{width:100%;margin-top:12px;padding:12px;border:0;border-radius:11px;
+  background:linear-gradient(135deg,#2A9D8F,#3FA796);color:#fff;font-size:15px;font-weight:700;
+  cursor:pointer;font-family:inherit;transition:.18s}
+.login-card button:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(42,157,143,.3)}
+.login-err{color:var(--bad);font-size:12.5px;margin-top:10px;min-height:18px}
+
+/* 头部 */
+header{padding:26px 0 14px;display:flex;justify-content:space-between;align-items:flex-end;
+  gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:16px}
+header h1{font-size:clamp(19px,3.4vw,25px);margin:0;color:var(--ink-h);font-weight:800;letter-spacing:-.3px}
+header .sub{font-size:12.5px;color:var(--ink-l);margin-top:3px}
+header .act{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:10px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;font-family:inherit;transition:.15s}
+.btn:hover{border-color:var(--ink-l);transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(135deg,#2A9D8F,#3FA796);color:#fff;border-color:transparent}
+.btn.pri:hover{box-shadow:0 4px 14px rgba(42,157,143,.28)}
+
+/* Tab */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;font-size:13px;font-weight:600;padding:7px 15px;border-radius:999px;
+  border:1px solid var(--line);background:#fff;color:var(--ink-l);cursor:pointer;
+  white-space:nowrap;font-family:inherit;transition:.15s}
+.tab.on{background:var(--ink-h);color:#fff;border-color:var(--ink-h)}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 15px;box-shadow:var(--shadow)}
+.kpi .v{font-size:26px;font-weight:800;color:var(--ink-h);line-height:1.15;letter-spacing:-.5px}
+.kpi .v small{font-size:13px;font-weight:600;color:var(--ink-l);margin-left:2px}
+.kpi .l{font-size:12px;color:var(--ink-l);margin-top:2px}
+.kpi .t{font-size:11px;margin-top:4px;color:var(--ink-l)}
+
+/* 卡片 */
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 17px;
+  box-shadow:var(--shadow);margin-bottom:14px}
+.card h3{font-size:14.5px;margin:0 0 4px;color:var(--ink-h);display:flex;align-items:center;gap:7px}
+.card .hint{font-size:12px;color:var(--ink-l);margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+
+/* 结论条 */
+.insight{display:flex;gap:9px;align-items:flex-start;background:#F0F7F6;border-left:3px solid var(--good);
+  border-radius:9px;padding:9px 12px;font-size:12.5px;color:#2F6B62;margin-top:11px;line-height:1.65}
+.insight.warn{background:#FEF8EC;border-color:var(--warn);color:#8A6A22}
+.insight.bad{background:#FDF1EF;border-color:var(--bad);color:#94322A}
+.insight .ic{flex:none;font-size:14px;line-height:1.5}
+
+/* 排行榜条 */
+.rank{display:flex;flex-direction:column;gap:7px}
+.rank .row{display:flex;align-items:center;gap:9px}
+.rank .no{flex:none;width:20px;height:20px;border-radius:6px;background:#EDF1F6;color:var(--ink-l);
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.rank .no.g1{background:linear-gradient(135deg,#F5C33B,#E0A22B);color:#fff}
+.rank .no.g2{background:linear-gradient(135deg,#C6CFD9,#A8B4C2);color:#fff}
+.rank .no.g3{background:linear-gradient(135deg,#D9A06A,#C08040);color:#fff}
+.rank .body{flex:1;min-width:0}
+.rank .lbl{display:flex;justify-content:space-between;font-size:12px;gap:8px;margin-bottom:2px}
+.rank .nm{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .vl{flex:none;color:var(--ink-l);font-variant-numeric:tabular-nums}
+.rank .vl i{font-style:normal;color:#B8C2CE;margin-left:4px;font-size:11px}
+.rank .track{height:7px;background:#EEF2F7;border-radius:999px;overflow:hidden}
+.rank .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#5AB0F0,#2A9D8F);transition:width .4s}
+
+/* 雷达图 */
+.radar-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.radar-wrap svg{flex:none}
+.radar-legend{flex:1;min-width:180px;display:flex;flex-direction:column;gap:5px}
+.radar-legend .it{display:flex;justify-content:space-between;font-size:12px;
+  padding:3px 0;border-bottom:1px dashed #EEF2F7}
+.radar-legend .it b{font-variant-numeric:tabular-nums}
+.radar-legend .it .lv{font-size:11px;color:var(--ink-l)}
+
+/* 表格 */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:8px 9px;text-align:left;border-bottom:1px solid #F0F4F8;white-space:nowrap}
+th{background:#F7FAFC;color:var(--ink-l);font-weight:600;font-size:11.5px;
+  position:sticky;top:0;z-index:2}
+tbody tr:hover{background:#FAFCFE}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:999px;font-weight:600}
+.tag.good{background:#E6F5F2;color:#1F7A6E}
+.tag.warn{background:#FEF6E7;color:#9A7218}
+.tag.bad{background:#FDECEA;color:#A5372C}
+.tag.grey{background:#EEF2F7;color:#7C8A9C}
+
+input[type=text],select{font-family:inherit;font-size:12.5px;padding:5px 9px;border:1px solid var(--line);
+  border-radius:8px;outline:none;color:var(--ink);background:#fff}
+input[type=text]:focus,select:focus{border-color:var(--good)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px;align-items:center}
+
+.pager{display:flex;gap:6px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.pager button{font-size:12px;padding:4px 11px;border-radius:8px;border:1px solid var(--line);
+  background:#fff;cursor:pointer;font-family:inherit;color:var(--ink)}
+.pager button.on{background:var(--ink-h);color:#fff;border-color:var(--ink-h)}
+
+.empty{text-align:center;padding:36px 16px;color:var(--ink-l);font-size:13px}
+.loading{text-align:center;padding:50px;color:var(--ink-l);font-size:13px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid #E4EAF0;
+  border-top-color:var(--good);border-radius:50%;animation:sp .7s linear infinite;
+  vertical-align:-3px;margin-right:7px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+@media(max-width:640px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpi .v{font-size:22px}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="login-card">
+    <div class="ico">📊</div>
+    <h1>教师看板</h1>
+    <p>科学探险家 · 学生数据分析</p>
+    <input id="pwd" type="password" placeholder="教师口令" autocomplete="current-password">
+    <button id="btnLogin">进入</button>
+    <div class="login-err" id="err"></div>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <header>
+    <div>
+      <h1>教师看板 · 科学探险家</h1>
+      <div class="sub" id="subline">加载中…</div>
+    </div>
+    <div class="act">
+      <button class="btn" onclick="exportCSV()">⬇ 导出 CSV</button>
+      <button class="btn" onclick="loadData(true)">🔄 刷新</button>
+      <a class="btn" href="https://kexvefuxi.cn/" target="_blank">← 学生端</a>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="view" class="loading"><span class="spin"></span>正在读取学生数据…</div>
+</div>
+
+<script>
+/* ==================== 配置 ==================== */
+var API = 'https://api.kexvefuxi.cn';
+var TOKEN_KEY = 'kx_teacher_token';
+var TOKEN = localStorage.getItem(TOKEN_KEY) || '';
+var DATA = null;
+var TAB = 'overview';
+
+/* ==================== 工具 ==================== */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function pct(a, b){ return b ? Math.round(a / b * 100) : 0; }
+function num(n){ return (n == null ? 0 : n).toLocaleString('zh-CN'); }
+function insight(html, tone){
+  var ic = tone === 'good' ? '✅' : tone === 'warn' ? '⚠️' : tone === 'bad' ? '❗' : '💡';
+  return '<div class="insight' + (tone ? ' ' + tone : '') + '"><span class="ic">' + ic + '</span><span>' + html + '</span></div>';
+}
+
+/* ==================== 登录 ==================== */
+function showLogin(){ document.getElementById('login').style.display = 'flex'; }
+document.getElementById('btnLogin').onclick = doLogin;
+document.getElementById('pwd').onkeydown = function(e){ if(e.key === 'Enter') doLogin(); };
+
+function doLogin(){
+  var pwd = document.getElementById('pwd').value.trim();
+  var err = document.getElementById('err');
+  if (!pwd){ err.textContent = '请输入口令'; return; }
+  err.textContent = '验证中…';
+  fetch(API + '/api/teacher/login', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({password: pwd})
+  }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+    .then(function(o){
+      if (!o.ok || !o.j.ok){ err.textContent = o.j.error || '口令不正确'; return; }
+      TOKEN = o.j.token;
+      localStorage.setItem(TOKEN_KEY, TOKEN);
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      loadData();
+    }).catch(function(e){ err.textContent = '连接失败：' + e.message; });
+}
+
+/* ==================== 取数 ==================== */
+function loadData(force){
+  var view = document.getElementById('view');
+  view.className = 'loading';
+  view.innerHTML = '<span class="spin"></span>正在读取学生数据…';
+  fetch(API + '/api/teacher/data', {headers: {'X-Teacher-Token': TOKEN}})
+    .then(function(r){
+      if (r.status === 401){ localStorage.removeItem(TOKEN_KEY); showLogin(); throw new Error('登录已过期'); }
+      return r.json();
+    })
+    .then(function(j){
+      if (!j.ok) throw new Error(j.error || '取数失败');
+      DATA = j;
+      view.className = '';
+      document.getElementById('subline').textContent =
+        '共 ' + j.students.length + ' 名学生 · 数据生成于 ' + j.generated;
+      renderTabs();
+      render();
+    })
+    .catch(function(e){
+      view.className = '';
+      view.innerHTML = '<div class="empty">读取失败：' + esc(e.message) + '<br><br>' +
+        '<button class="btn" onclick="loadData()">重试</button></div>';
+    });
+}
+
+/* ==================== 六维模型 ==================== */
+/* 依据 2022 版科学课标核心素养 + 平台真实数据可得性定义
+   每个维度归一到 0-100，缺数据则该维度为 null（图上不画、表里显示「—」） */
+function sixDim(s){
+  var d = {};
+  // ① 知识掌握：答题正确率（需 ≥10 题样本）
+  d.mastery = (s.accuracy != null && s.answered >= 10) ? Math.min(100, Math.round(s.accuracy)) : null;
+  // ② 练习投入：答题总量，400 题封顶
+  d.engagement = s.answered > 0 ? Math.min(100, Math.round(s.answered / 400 * 100)) : null;
+  // ③ 学习广度：完成课时数，50 课封顶
+  d.breadth = s.lessonsDone > 0 ? Math.min(100, Math.round(s.lessonsDone / 50 * 100)) : null;
+  // ④ 持续挑战：爬塔层数，100 层封顶
+  d.challenge = s.towerFloor > 0 ? Math.min(100, Math.round(s.towerFloor / 100 * 100)) : null;
+  // ⑤ 竞技表现：天梯分（1000 起步），1900 封顶
+  d.compete = s.ladderBest > 1000 ? Math.min(100, Math.round((s.ladderBest - 1000) / 900 * 100)) : null;
+  // ⑥ 错题整改：错题越少越好 + 星级
+  if (s.answered > 0){
+    var wrongRate = s.wrongCount / Math.max(s.answered, 1);
+    d.rectify = Math.max(0, Math.round(100 - Math.min(100, wrongRate * 100)));
+  } else d.rectify = null;
+  return d;
+}
+var DIM_META = [
+  {k:'mastery',   n:'知识掌握', c:'#2A9D8F'},
+  {k:'engagement',n:'练习投入', c:'#457B9D'},
+  {k:'breadth',   n:'学习广度', c:'#F2A100'},
+  {k:'challenge', n:'持续挑战', c:'#8E6AA8'},
+  {k:'compete',   n:'竞技表现', c:'#5B8C5A'},
+  {k:'rectify',   n:'错题整改', c:'#E4572E'}
+];
+
+/* 雷达图 SVG：6 边，值 0-100；null 视为 0 */
+function radarSVG(dims, size, color){
+  size = size || 260;
+  var cx = size/2, cy = size/2;
+  // 左右各留 46px 给标签文字（「错题整改」4 字约 44px @11px）
+  var R = size/2 - 46;
+  var N = DIM_META.length;
+  function pt(i, v){
+    var ang = -Math.PI/2 + i * 2 * Math.PI / N;
+    var r = R * (v / 100);
+    return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+  }
+  var svg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" ' +
+    'style="overflow:visible">';
+  // 网格
+  [25, 50, 75, 100].forEach(function(g){
+    var ps = [];
+    for (var i = 0; i < N; i++) ps.push(pt(i, g).join(','));
+    svg += '<polygon points="' + ps.join(' ') + '" fill="none" stroke="#E9EEF4" stroke-width="1"/>';
+  });
+  // 轴线 + 标签
+  for (var i = 0; i < N; i++){
+    var p100 = pt(i, 100);
+    svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p100[0] + '" y2="' + p100[1] + '" stroke="#E9EEF4" stroke-width="1"/>';
+    // 标签放在 1.10R 处，左右两侧贴近画布边缘但不溢出
+    var ang = -Math.PI/2 + i * 2 * Math.PI / N;
+    var lr = R * 1.10;
+    var lx = cx + lr * Math.cos(ang);
+    var ly = cy + lr * Math.sin(ang);
+    var cosv = Math.cos(ang);
+    var anchor = Math.abs(cosv) < 0.25 ? 'middle' : (cosv > 0 ? 'start' : 'end');
+    svg += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 4).toFixed(1) + '" text-anchor="' + anchor +
+      '" font-size="11" fill="#8290A3" font-family="inherit">' + DIM_META[i].n + '</text>';
+  }
+  // 数据多边形
+  var pts = [];
+  for (var j = 0; j < N; j++){
+    var v = dims[DIM_META[j].k];
+    pts.push(pt(j, v == null ? 0 : v).join(','));
+  }
+  svg += '<polygon points="' + pts.join(' ') + '" fill="' + color + '22" stroke="' + color +
+    '" stroke-width="2" stroke-linejoin="round"/>';
+  // 数据点
+  for (var m = 0; m < N; m++){
+    var vv = dims[DIM_META[m].k];
+    if (vv == null) continue;
+    var dp = pt(m, vv);
+    svg += '<circle cx="' + dp[0] + '" cy="' + dp[1] + '" r="3.2" fill="#fff" stroke="' + color + '" stroke-width="2"/>';
+  }
+  svg += '</svg>';
+  return svg;
+}
+
+function dimLegend(dims){
+  return '<div class="radar-legend">' + DIM_META.map(function(d){
+    var v = dims[d.k];
+    var lv = v == null ? '—' : (v >= 80 ? '优秀' : v >= 60 ? '良好' : v >= 40 ? '合格' : '待加强');
+    return '<div class="it"><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;' +
+      'background:' + d.c + ';margin-right:6px"></span>' + d.n + '</span>' +
+      '<span><b>' + (v == null ? '—' : v) + '</b> <span class="lv">' + lv + '</span></span></div>';
+  }).join('') + '</div>';
+}
+
+/* ==================== Tab ==================== */
+var TABS = [
+  {k:'overview', n:'📊 总览'},
+  {k:'classes',  n:'🏫 班级对比'},
+  {k:'students', n:'👤 学生名单'},
+  {k:'wrongs',   n:'📕 错题分析'},
+  {k:'radar',    n:'🎯 六维评价'}
+];
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = TABS.map(function(t){
+    return '<button class="tab' + (t.k === TAB ? ' on' : '') + '" onclick="switchTab(\'' + t.k + '\')">' + t.n + '</button>';
+  }).join('');
+}
+function switchTab(k){ TAB = k; renderTabs(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function render(){
+  var v = document.getElementById('view');
+  if (!DATA){ return; }
+  if (TAB === 'overview') v.innerHTML = viewOverview();
+  else if (TAB === 'classes') v.innerHTML = viewClasses();
+  else if (TAB === 'students') v.innerHTML = viewStudents();
+  else if (TAB === 'wrongs') v.innerHTML = viewWrongs();
+  else if (TAB === 'radar') v.innerHTML = viewRadar();
+}
+
+/* ==================== 总览 ==================== */
+function viewOverview(){
+  var ss = DATA.students;
+  var named = ss.filter(function(s){ return s.name; });
+  var active = ss.filter(function(s){ return s.answered > 0; });
+  var accAll = active.filter(function(s){ return s.accuracy != null; });
+  var avgAcc = accAll.length ? (accAll.reduce(function(a,s){ return a + s.accuracy; },0) / accAll.length) : 0;
+  var totalWrong = ss.reduce(function(a,s){ return a + s.wrongCount; }, 0);
+  var totalStars = ss.reduce(function(a,s){ return a + s.stars; }, 0);
+  var totalAns = ss.reduce(function(a,s){ return a + s.answered; }, 0);
+
+  var h = '<div class="kpis">';
+  h += kpi(num(ss.length), '名学生', '有姓名 ' + named.length + ' 人');
+  h += kpi(num(active.length), '人答过题', '活跃率 ' + pct(active.length, ss.length) + '%');
+  h += kpi(num(totalAns), '累计答题', '人均 ' + (active.length ? Math.round(totalAns/active.length) : 0) + ' 题');
+  h += kpi(avgAcc.toFixed(1) + '%', '平均正确率', '样本 ' + accAll.length + ' 人');
+  h += kpi(num(totalWrong), '错题总数', '人均 ' + (active.length ? Math.round(totalWrong/active.length) : 0) + ' 条');
+  h += kpi(num(totalStars), '累计星级', '人均 ' + (ss.length ? (totalStars/ss.length).toFixed(1) : 0) + ' 星');
+  h += '</div>';
+
+  // 正确率分布
+  var buckets = [0,0,0,0,0]; // <50, 50-60, 60-75, 75-90, >=90
+  accAll.forEach(function(s){
+    var a = s.accuracy;
+    if (a < 50) buckets[0]++;
+    else if (a < 60) buckets[1]++;
+    else if (a < 75) buckets[2]++;
+    else if (a < 90) buckets[3]++;
+    else buckets[4]++;
+  });
+  var labels = ['<50%','50–60%','60–75%','75–90%','≥90%'];
+  var tones = ['#C0392B','#D9705A','#E0A22B','#5B9E7A','#2A9D8F'];
+  var barH = '';
+  var mx = Math.max.apply(null, buckets.concat([1]));
+  buckets.forEach(function(n, i){
+    barH += '<div class="rank"><div class="row"><span class="no">' + (i+1) + '</span><div class="body">' +
+      '<div class="lbl"><span class="nm">' + labels[i] + '</span><span class="vl">' + n + ' 人<i>' + pct(n, accAll.length) + '%</i></span></div>' +
+      '<div class="track"><div class="fill" style="width:' + Math.round(n/mx*100) + '%;background:' + tones[i] + '"></div></div>' +
+      '</div></div></div>';
+  });
+
+  var tone = avgAcc >= 80 ? 'good' : avgAcc >= 60 ? 'warn' : 'bad';
+  var tip = avgAcc >= 80 ? '整体掌握较好，可把精力放在拔尖与拓展。'
+          : avgAcc >= 60 ? '整体及格线上，中间层（60–75%）人数最多，是最该抓的一批。'
+          : '整体正确率偏低，建议先回到基础题与课时讲解。';
+  var mid = buckets[2] + buckets[3];
+
+  h += '<div class="grid2">';
+  h += '<div class="card"><h3>📈 正确率分布</h3>' +
+       '<p class="hint">按学生个人平均正确率分组（仅统计答题 ≥10 题的学生）</p>' +
+       barH +
+       insight('平均正确率 <b>' + avgAcc.toFixed(1) + '%</b>，其中 60–90% 区间有 <b>' + mid + '</b> 人。' + tip, tone) +
+       '</div>';
+
+  // 活跃度分布
+  var lvl = [0,0,0,0]; // 0题, 1-50, 51-200, >200
+  ss.forEach(function(s){
+    var a = s.answered;
+    if (a === 0) lvl[0]++;
+    else if (a <= 50) lvl[1]++;
+    else if (a <= 200) lvl[2]++;
+    else lvl[3]++;
+  });
+  var lvL = ['从未答题','1–50 题','51–200 题','200 题以上'];
+  var lvT = ['#C0392B','#E0A22B','#457B9D','#2A9D8F'];
+  var mx2 = Math.max.apply(null, lvl.concat([1]));
+  var lvH = '';
+  lvl.forEach(function(n, i){
+    lvH += '<div class="rank"><div class="row"><span class="no">' + (i+1) + '</span><div class="body">' +
+      '<div class="lbl"><span class="nm">' + lvL[i] + '</span><span class="vl">' + n + ' 人<i>' + pct(n, ss.length) + '%</i></span></div>' +
+      '<div class="track"><div class="fill" style="width:' + Math.round(n/mx2*100) + '%;background:' + lvT[i] + '"></div></div>' +
+      '</div></div></div>';
+  });
+  h += '<div class="card"><h3>🔥 答题活跃度</h3>' +
+       '<p class="hint">按累计答题量分组，看谁在用、谁还没动</p>' + lvH +
+       insight('有 <b>' + lvl[0] + '</b> 人从未答题（占 ' + pct(lvl[0], ss.length) + '%），' +
+         (lvl[0] > ss.length * 0.25 ? '建议在班会上做一次登录引导。' : '整体参与面还可以。'),
+         lvl[0] > ss.length * 0.25 ? 'warn' : 'good') +
+       '</div>';
+  h += '</div>';
+
+  // 年级分布（按入学年推年级）
+  h += '<div class="card"><h3>🏫 班级规模</h3><p class="hint">按学号第 3–6 位（入学年 + 班号）统计</p>';
+  var cls = {};
+  ss.forEach(function(s){ if (s.classKey) cls[s.classKey] = (cls[s.classKey]||0) + 1; });
+  var clsArr = Object.keys(cls).map(function(k){ return {label:k, value: cls[k]}; });
+  h += chartRank(clsArr, {unit:' 人', topN: 12});
+  h += insight('共 <b>' + Object.keys(cls).length + '</b> 个班级有数据，人数最多的是 <b>' +
+    (clsArr.sort(function(a,b){return b.value-a.value;})[0] || {label:'—'}).label + '</b>。', '') + '</div>';
+
+  return h;
+}
+
+function kpi(v, l, t){
+  return '<div class="kpi"><div class="v">' + v + '</div><div class="l">' + l + '</div>' +
+    (t ? '<div class="t">' + t + '</div>' : '') + '</div>';
+}
+
+function chartRank(items, opt){
+  opt = opt || {};
+  var list = items.slice().sort(function(a,b){ return b.value - a.value; });
+  if (opt.topN) list = list.slice(0, opt.topN);
+  var max = Math.max.apply(null, list.map(function(x){ return x.value; }).concat([1]));
+  var total = items.reduce(function(s,x){ return s + x.value; }, 0) || 1;
+  return '<div class="rank">' + list.map(function(x, i){
+    var noCls = (i < 3 && x.value > 0) ? ' g' + (i+1) : '';
+    return '<div class="row"><span class="no' + noCls + '">' + (i+1) + '</span><div class="body">' +
+      '<div class="lbl"><span class="nm">' + esc(x.label) + '</span>' +
+      '<span class="vl">' + x.value + (opt.unit||'') + '<i>' + pct(x.value, total) + '%</i></span></div>' +
+      '<div class="track"><div class="fill" style="width:' + Math.round(x.value/max*100) + '%"></div></div>' +
+      '</div></div>';
+  }).join('') + '</div>';
+}
+
+/* ==================== 班级对比 ==================== */
+function viewClasses(){
+  var ss = DATA.students;
+  var cls = {};
+  ss.forEach(function(s){
+    if (!s.classKey) return;
+    var c = cls[s.classKey] || (cls[s.classKey] = {key:s.classKey, n:0, ans:0, cor:0, wrong:0, stars:0, named:0});
+    c.n++;
+    c.ans += s.answered;
+    c.cor += s.correct;
+    c.wrong += s.wrongCount;
+    c.stars += s.stars;
+    if (s.name) c.named++;
+  });
+  var arr = Object.keys(cls).map(function(k){ return cls[k]; })
+    .filter(function(c){ return c.ans > 0; })
+    .sort(function(a,b){ return b.ans - a.ans; });
+
+  var h = '<div class="card"><h3>🏫 班级答题量对比</h3>' +
+    '<p class="hint">柱长 = 班级累计答题量；只显示有答题记录的班级</p>';
+  h += chartRank(arr.map(function(c){ return {label: c.key, value: c.ans}; }), {unit:' 题', topN: 15});
+  h += insight('共 <b>' + arr.length + '</b> 个班级有答题记录。', '') + '</div>';
+
+  h += '<div class="card"><h3>📋 班级明细</h3>' +
+    '<p class="hint">正确率 = 班级总答对数 / 总答题数；错题数为该班学生错题总条数</p>' +
+    '<div class="tbl-wrap"><table><thead><tr>' +
+    '<th>班级</th><th class="num">人数</th><th class="num">答题量</th><th class="num">总正确率</th>' +
+    '<th class="num">人均答题</th><th class="num">错题数</th><th class="num">人均星</th><th>状态</th>' +
+    '</tr></thead><tbody>';
+  arr.forEach(function(c){
+    var acc = c.ans ? (c.cor / c.ans * 100) : 0;
+    var per = c.n ? Math.round(c.ans / c.n) : 0;
+    var tag = acc >= 80 ? '<span class="tag good">掌握好</span>'
+            : acc >= 60 ? '<span class="tag warn">及格线上</span>'
+            : '<span class="tag bad">需加强</span>';
+    h += '<tr><td><b>' + esc(c.key) + '</b></td>' +
+      '<td class="num">' + c.n + '</td>' +
+      '<td class="num">' + num(c.ans) + '</td>' +
+      '<td class="num">' + acc.toFixed(1) + '%</td>' +
+      '<td class="num">' + per + '</td>' +
+      '<td class="num">' + num(c.wrong) + '</td>' +
+      '<td class="num">' + (c.n ? (c.stars/c.n).toFixed(1) : 0) + '</td>' +
+      '<td>' + tag + '</td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+
+  // 年级汇总
+  var byYear = {};
+  ss.forEach(function(s){
+    if (!s.year || !s.classKey) return;
+    var y = byYear[s.year] || (byYear[s.year] = {n:0, ans:0, cor:0});
+    y.n++; y.ans += s.answered; y.cor += s.correct;
+  });
+  h += '<div class="card"><h3>📊 按入学年汇总</h3>' +
+    '<p class="hint">学号第 3–4 位是入学年，同一入学年通常对应同一年级</p>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>入学年</th><th class="num">人数</th>' +
+    '<th class="num">答题量</th><th class="num">正确率</th></tr></thead><tbody>';
+  Object.keys(byYear).sort().forEach(function(y){
+    var v = byYear[y];
+    var acc = v.ans ? (v.cor/v.ans*100).toFixed(1)+'%' : '—';
+    h += '<tr><td><b>20' + y + '</b></td><td class="num">' + v.n + '</td>' +
+      '<td class="num">' + num(v.ans) + '</td><td class="num">' + acc + '</td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+  return h;
+}
+
+/* ==================== 学生名单 ==================== */
+var STU_PAGE = 1, STU_PER = 30, STU_CLS = 'all', STU_Q = '';
+
+function viewStudents(){
+  var ss = DATA.students.slice();
+  // 班级下拉
+  var clsSet = {};
+  ss.forEach(function(s){ if (s.classKey) clsSet[s.classKey] = 1; });
+  var clsList = Object.keys(clsSet).sort();
+
+  var h = '<div class="card"><h3>👤 学生名单</h3>' +
+    '<p class="hint">按累计答题量排序。没名字的学生说明名单里还没有他——请让班主任补登记。</p>' +
+    '<div class="filters">' +
+    '<select onchange="STU_CLS=this.value;STU_PAGE=1;render()">' +
+    '<option value="all">全部班级</option>' +
+    clsList.map(function(c){ return '<option value="' + c + '"' + (STU_CLS===c?' selected':'') + '>' + c + '</option>'; }).join('') +
+    '</select>' +
+    '<input type="text" placeholder="搜索姓名/学号" value="' + esc(STU_Q) + '" ' +
+    'oninput="STU_Q=this.value;STU_PAGE=1;render()" style="width:170px">' +
+    '<span style="font-size:12px;color:var(--ink-l)" id="stuCount"></span>' +
+    '</div>';
+
+  var list = ss.filter(function(s){
+    if (STU_CLS !== 'all' && s.classKey !== STU_CLS) return false;
+    if (STU_Q){
+      var q = STU_Q.toLowerCase();
+      if ((s.name||'').toLowerCase().indexOf(q) === -1 && s.sid.indexOf(q) === -1) return false;
+    }
+    return true;
+  }).sort(function(a,b){ return b.answered - a.answered; });
+
+  var pages = Math.max(1, Math.ceil(list.length / STU_PER));
+  if (STU_PAGE > pages) STU_PAGE = pages;
+  var slice = list.slice((STU_PAGE-1)*STU_PER, STU_PAGE*STU_PER);
+
+  h += '<div class="tbl-wrap"><table><thead><tr>' +
+    '<th>姓名</th><th>学号</th><th>班级</th>' +
+    '<th class="num">答题</th><th class="num">正确率</th><th class="num">课时</th>' +
+    '<th class="num">星</th><th class="num">错题</th><th class="num">爬塔</th>' +
+    '<th class="num">天梯</th><th class="num">成就</th><th>操作</th>' +
+    '</tr></thead><tbody>';
+  slice.forEach(function(s){
+    var accTd = s.accuracy == null ? '<span class="tag grey">—</span>'
+      : (s.accuracy >= 80 ? '<span class="tag good">' + s.accuracy + '%</span>'
+        : s.accuracy >= 60 ? '<span class="tag warn">' + s.accuracy + '%</span>'
+        : '<span class="tag bad">' + s.accuracy + '%</span>');
+    h += '<tr>' +
+      '<td>' + (s.name ? '<b>' + esc(s.name) + '</b>' : '<span class="tag grey">未登记</span>') + '</td>' +
+      '<td style="font-family:monospace;font-size:11.5px">' + esc(s.sid) + '</td>' +
+      '<td>' + esc(s.classKey || '—') + '</td>' +
+      '<td class="num">' + num(s.answered) + '</td>' +
+      '<td class="num">' + accTd + '</td>' +
+      '<td class="num">' + s.lessonsDone + '</td>' +
+      '<td class="num">' + s.stars + '</td>' +
+      '<td class="num">' + s.wrongCount + '</td>' +
+      '<td class="num">' + (s.towerFloor || '—') + '</td>' +
+      '<td class="num">' + (s.ladderBest || '—') + '</td>' +
+      '<td class="num">' + s.achievements + '</td>' +
+      '<td><button class="btn" style="padding:2px 8px;font-size:11px" ' +
+      'onclick="showStudent(\'' + s.sid + '\')">画像</button></td>' +
+      '</tr>';
+  });
+  h += '</tbody></table></div>';
+
+  if (pages > 1){
+    h += '<div class="pager">';
+    for (var p = 1; p <= pages; p++){
+      if (pages > 12 && Math.abs(p - STU_PAGE) > 3 && p !== 1 && p !== pages) continue;
+      h += '<button class="' + (p === STU_PAGE ? 'on' : '') + '" onclick="STU_PAGE=' + p + ';render()">' + p + '</button>';
+    }
+    h += '</div>';
+  }
+  h += '</div>';
+  setTimeout(function(){
+    var el = document.getElementById('stuCount');
+    if (el) el.textContent = '筛选后 ' + list.length + ' 人 / 共 ' + ss.length + ' 人';
+  }, 0);
+  return h;
+}
+
+/* ==================== 错题分析 ==================== */
+var WR_Q = 'all';
+
+function viewWrongs(){
+  var ss = DATA.students;
+  var all = [];
+  ss.forEach(function(s){
+    (s.wrongs || []).forEach(function(w){ all.push({s:s, w:w}); });
+  });
+
+  // 按课名聚合
+  var byLesson = {};
+  all.forEach(function(x){
+    var k = (x.w.lesson || '').trim() || '未知课程';
+    var o = byLesson[k] || (byLesson[k] = {n:0, stu:{}});
+    o.n++;
+    o.stu[x.s.sid] = 1;
+  });
+  // 真正可归课的：排除「未知课程」和「天梯挑战」类
+  function isRealLesson(k){ return k && k !== '未知课程' && k.indexOf('天梯') === -1; }
+  var known = Object.keys(byLesson).filter(isRealLesson);
+  var unknown = 0, ladder = 0;
+  Object.keys(byLesson).forEach(function(k){
+    if (k.indexOf('天梯') !== -1) ladder += byLesson[k].n;
+    else if (!isRealLesson(k)) unknown += byLesson[k].n;
+  });
+
+  var h = '<div class="kpis">';
+  h += kpi(num(all.length), '错题总数', '全库累计');
+  h += kpi(num(known.length), '涉及课时', '可归到具体课的');
+  h += kpi(num(unknown), '课名缺失', unknown ? '占比 ' + pct(unknown, all.length) + '%' : '无');
+  h += kpi(num(ladder), '天梯类错题', '无固定课时归属');
+  h += '</div>';
+
+  // 数据质量提醒
+  if (unknown > all.length * 0.2){
+    h += '<div class="card"><h3>⚠️ 数据质量提示</h3>' +
+      insight('有 <b>' + num(unknown) + '</b> 条错题（占 ' + pct(unknown, all.length) + '%）没有记录课名，' +
+        '原因是旧版本前端的课名归属有 bug。<b>该 bug 已于 2026-12-04 修复</b>，' +
+        '此后产生的新错题会正常带课名；但历史数据无法追溯。<br>' +
+        '→ 建议：让学生从今天起重新做一遍错题，新记录就能归到具体课时了。', 'warn') + '</div>';
+  }
+
+  // 课时错题 TOP
+  var lessonArr = known.map(function(k){
+    return {label: k, value: byLesson[k].n, stu: Object.keys(byLesson[k].stu).length};
+  }).sort(function(a,b){ return b.value - a.value; });
+
+  h += '<div class="card"><h3>📕 错题最多的课时</h3>' +
+    '<p class="hint">只看能归到具体课时的错题；括号内是涉及学生数</p>';
+  if (lessonArr.length){
+    h += chartRank(lessonArr.map(function(x){
+      return {label: x.label + '（' + x.stu + '人）', value: x.value};
+    }), {unit:' 条', topN: 15});
+    h += insight('错题最集中的课时是 <b>' + esc(lessonArr[0].label) + '</b>（' +
+      lessonArr[0].value + ' 条，' + lessonArr[0].stu + ' 名学生）。' +
+      '建议下节课用 10 分钟重讲这个知识点。', 'warn');
+  } else {
+    h += '<div class="empty">暂时没有可归课的错题。等学生用新版页面答题后就会出现。</div>';
+  }
+  h += '</div>';
+
+  // 错题明细（分页）
+  h += '<div class="card"><h3>📝 错题明细</h3>' +
+    '<p class="hint">按时间倒序，最多显示最近 60 条。可用浏览器搜索（Ctrl+F）找关键词。</p>' +
+    '<div class="filters">' +
+    '<select onchange="WR_Q=this.value;render()">' +
+    '<option value="all"' + (WR_Q === 'all' ? ' selected' : '') + '>全部错题</option>' +
+    '<option value="named"' + (WR_Q === 'named' ? ' selected' : '') + '>只看有姓名的</option>' +
+    '<option value="real"' + (WR_Q === 'real' ? ' selected' : '') + '>只看能归课的</option>' +
+    '</select>' +
+    '<span style="font-size:12px;color:var(--ink-l)">共 ' + all.length + ' 条</span>' +
+    '</div>' +
+    '<div class="tbl-wrap"><table><thead><tr>' +
+    '<th>学生</th><th>课时</th><th>题目</th><th>学生答案</th><th>正确答案</th><th class="num">次数</th>' +
+    '</tr></thead><tbody>';
+  var shown = all.slice().sort(function(a,b){ return (b.w.ts || 0) - (a.w.ts || 0); });
+  if (WR_Q === 'named') shown = shown.filter(function(x){ return x.s.name; });
+  if (WR_Q === 'real') shown = shown.filter(function(x){ return isRealLesson(x.w.lesson); });
+  shown.slice(0, 60).forEach(function(x){
+    h += '<tr>' +
+      '<td>' + (x.s.name ? esc(x.s.name) : '<span class="tag grey">' + esc(x.s.sid) + '</span>') + '</td>' +
+      '<td>' + (isRealLesson(x.w.lesson) ? esc(x.w.lesson) : '<span class="tag grey">未记录</span>') + '</td>' +
+      '<td style="white-space:normal;max-width:320px">' + esc(x.w.q) + '</td>' +
+      '<td style="color:#C0392B">' + esc(x.w.userAnswer || '—') + '</td>' +
+      '<td style="color:#2A9D8F">' + esc(x.w.correctAnswer || '—') + '</td>' +
+      '<td class="num">' + (x.w.count || 1) + '</td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+  return h;
+}
+
+/* ==================== 六维评价 ==================== */
+var RD_CLS = 'all', RD_TOP = 12;
+
+function viewRadar(){
+  var ss = DATA.students.filter(function(s){ return s.answered > 0; });
+
+  var h = '<div class="card"><h3>🎯 六维能力画像</h3>' +
+    '<p class="hint">六维依据 2022 版科学课标核心素养 + 平台真实数据：' +
+    '知识掌握（正确率）· 练习投入（答题量）· 学习广度（完成课时）· ' +
+    '持续挑战（爬塔层数）· 竞技表现（天梯分）· 错题整改（错题率）。' +
+    '各维度归一到 0–100，无数据维度显示「—」且不参与画图。</p>';
+
+  // 全班平均雷达
+  var sum = {}, cnt = {};
+  DIM_META.forEach(function(d){ sum[d.k] = 0; cnt[d.k] = 0; });
+  ss.forEach(function(s){
+    var d6 = sixDim(s);
+    DIM_META.forEach(function(m){
+      if (d6[m.k] != null){ sum[m.k] += d6[m.k]; cnt[m.k]++; }
+    });
+  });
+  var avg = {};
+  DIM_META.forEach(function(m){ avg[m.k] = cnt[m.k] ? Math.round(sum[m.k]/cnt[m.k]) : null; });
+
+  h += '<div class="radar-wrap">' + radarSVG(avg, 280, '#2A9D8F') + dimLegend(avg) + '</div>';
+  var strongest = null, weakest = null;
+  DIM_META.forEach(function(m){
+    if (avg[m.k] == null) return;
+    if (!strongest || avg[m.k] > avg[strongest.k]) strongest = m;
+    if (!weakest || avg[m.k] < avg[weakest.k]) weakest = m;
+  });
+  if (strongest) h += insight('全班整体最强的是 <b>' + strongest.n + '</b>（' + avg[strongest.k] + '），' +
+    '最弱的是 <b>' + weakest.n + '</b>（' + avg[weakest.k] + '）。' +
+    (avg[weakest.k] < 50 ? '这一维建议作为本学期重点突破口。' : '各维比较均衡。'),
+    avg[weakest.k] < 50 ? 'warn' : 'good');
+  h += '</div>';
+
+  // 六维分布表
+  h += '<div class="card"><h3>📊 六维达成情况</h3><p class="hint">每维按 0–100 归一后分档统计人数</p>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>维度</th>' +
+    '<th class="num">优秀≥80</th><th class="num">良好60-79</th><th class="num">合格40-59</th>' +
+    '<th class="num">待加强&lt;40</th><th class="num">无数据</th><th class="num">均值</th>' +
+    '</tr></thead><tbody>';
+  DIM_META.forEach(function(m){
+    var b = [0,0,0,0,0];
+    ss.forEach(function(s){
+      var v = sixDim(s)[m.k];
+      if (v == null) b[4]++;
+      else if (v >= 80) b[0]++;
+      else if (v >= 60) b[1]++;
+      else if (v >= 40) b[2]++;
+      else b[3]++;
+    });
+    h += '<tr><td><b>' + m.n + '</b></td>' +
+      '<td class="num">' + b[0] + '</td><td class="num">' + b[1] + '</td>' +
+      '<td class="num">' + b[2] + '</td><td class="num">' + b[3] + '</td>' +
+      '<td class="num">' + b[4] + '</td>' +
+      '<td class="num"><b>' + (avg[m.k] == null ? '—' : avg[m.k]) + '</b></td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+
+  // 个人画像入口
+  h += '<div class="card"><h3>👤 学生个人画像</h3>' +
+    '<p class="hint">点名字看该生的六维图与错题。</p>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:7px">';
+  ss.sort(function(a,b){ return b.answered - a.answered; }).slice(0, 40).forEach(function(s){
+    h += '<button class="btn" onclick="showStudent(\'' + s.sid + '\')">' +
+      (s.name ? esc(s.name) : s.sid) + '</button>';
+  });
+  h += '</div></div>';
+  return h;
+}
+
+/* 个人弹窗 */
+function showStudent(sid){
+  var s = null;
+  DATA.students.forEach(function(x){ if (x.sid === sid) s = x; });
+  if (!s) return;
+  var d6 = sixDim(s);
+  var m = document.createElement('div');
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(30,40,55,.55);z-index:200;' +
+    'display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto';
+  m.onclick = function(e){ if (e.target === m) m.remove(); };
+
+  var wrongHtml = '';
+  if (s.wrongs.length){
+    wrongHtml = '<div style="margin-top:14px"><h4 style="font-size:13px;margin:0 0 7px;color:var(--ink-h)">' +
+      '错题（' + s.wrongs.length + ' 条）</h4><div style="max-height:210px;overflow:auto">';
+    s.wrongs.slice(0, 20).forEach(function(w){
+      wrongHtml += '<div style="border-left:3px solid #F0C0B8;background:#FDF8F7;border-radius:7px;' +
+        'padding:7px 10px;margin-bottom:6px;font-size:12px">' +
+        '<div style="color:var(--ink-h);margin-bottom:3px">' + esc(w.q) + '</div>' +
+        '<div style="color:#C0392B">你的答案：' + esc(w.userAnswer||'—') + '</div>' +
+        '<div style="color:#2A9D8F">正确答案：' + esc(w.correctAnswer||'—') + '</div></div>';
+    });
+    wrongHtml += '</div></div>';
+  } else {
+    wrongHtml = '<div style="margin-top:14px;font-size:12.5px;color:var(--ink-l)">暂无错题记录 👍</div>';
+  }
+
+  m.innerHTML = '<div style="background:#fff;border-radius:18px;padding:22px 24px;' +
+    'max-width:640px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 18px 50px rgba(20,35,55,.25)">' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">' +
+    '<div><div style="font-size:19px;font-weight:800;color:var(--ink-h)">' +
+    (s.name ? esc(s.name) : '未登记姓名') + '</div>' +
+    '<div style="font-size:12px;color:var(--ink-l);margin-top:2px">' +
+    esc(s.sid) + ' · 班级 ' + esc(s.classKey || '—') +
+    ' · 答题 ' + s.answered + ' 题 · 正确率 ' + (s.accuracy==null?'—':s.accuracy+'%') + '</div></div>' +
+    '<button class="btn" onclick="this.closest(\'div[style*=fixed]\').remove()">✕</button></div>' +
+    '<div class="radar-wrap" style="justify-content:center">' + radarSVG(d6, 250, '#457B9D') + dimLegend(d6) + '</div>' +
+    wrongHtml +
+    '</div>';
+  document.body.appendChild(m);
+}
+
+/* ==================== CSV 导出 ==================== */
+function exportCSV(){
+  if (!DATA) return;
+  var rows = [['学号','姓名','班级','答题数','答对数','正确率%','完成课时','星数','错题数','爬塔层','天梯分','成就数',
+    '知识掌握','练习投入','学习广度','持续挑战','竞技表现','错题整改']];
+  DATA.students.forEach(function(s){
+    var d6 = sixDim(s);
+    rows.push([s.sid, s.name, s.classKey, s.answered, s.correct,
+      s.accuracy == null ? '' : s.accuracy, s.lessonsDone, s.stars, s.wrongCount,
+      s.towerFloor, s.ladderBest, s.achievements,
+      d6.mastery == null ? '' : d6.mastery,
+      d6.engagement == null ? '' : d6.engagement,
+      d6.breadth == null ? '' : d6.breadth,
+      d6.challenge == null ? '' : d6.challenge,
+      d6.compete == null ? '' : d6.compete,
+      d6.rectify == null ? '' : d6.rectify]);
+  });
+  var csv = '\ufeff' + rows.map(function(r){
+    return r.map(function(c){
+      var t = String(c == null ? '' : c);
+      return /[",\n]/.test(t) ? '"' + t.replace(/"/g,'""') + '"' : t;
+    }).join(',');
+  }).join('\n');
+  var blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '科学探险家_学生六维_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+}
+
+/* ==================== 启动 ==================== */
+if (TOKEN){
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  loadData();
+} else {
+  showLogin();
+}
+</script>
+</body>
+</html>
