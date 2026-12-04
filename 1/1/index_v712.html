@@ -60,16 +60,23 @@
 
   .status-bar {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
+    gap: 18px;
     background: rgba(255,255,255,0.1);
     backdrop-filter: blur(10px);
     border-radius: 16px;
-    padding: 12px 20px;
+    padding: 12px 18px;
     margin-bottom: 20px;
     border: 1px solid rgba(255,255,255,0.15);
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  @media (max-width: 560px) {
+    .status-bar { gap: 12px; padding: 10px 14px; border-radius: 12px; }
+    .status-item { font-size: .95em; gap: 5px; }
+    .status-icon { font-size: 1.1em; }
   }
   .status-item {
     display: flex;
@@ -2060,7 +2067,7 @@
       <h1 class="hero-title">科学探险家</h1>
       <p class="hero-subtitle">科学探险家 · 闯关学习</p>
       <p style="color: rgba(255,255,255,0.6); margin: 15px 0; font-size: 0.95em;">
-        粤教粤科版 · 四单元23课 · 趣味答题 · 成就解锁
+        粤教粤科版 · 校本部 + 滨江校区 · 上下册全覆盖 · 成就解锁
       </p>
       <button class="start-btn" id="startChallengeBtn" disabled style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.3);cursor:not-allowed;transform:none;box-shadow:none;">⏳ 加载中...</button>
       <p id="startHint" style="color:rgba(255,255,255,0.4);font-size:0.85em;margin-top:8px;">正在加载资源，请先浏览上方热门公告 👆</p>
