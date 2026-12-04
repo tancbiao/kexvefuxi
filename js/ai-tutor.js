@@ -407,6 +407,8 @@
       var actions = document.querySelector('.wrong-question-actions');
       if (actions) {
         clearInterval(check);
+        // 弹窗是懒创建的，创建时可能已内置带 id 的按钮，这里再查一次防重复
+        if (document.getElementById('aiTutorBtn')) return;
         var btn = document.createElement('button');
         btn.id = 'aiTutorBtn';
         btn.className = 'wrong-ai-btn';

@@ -5140,7 +5140,7 @@ function createWrongQuestionUI() {
     </div>
     <div class="wrong-question-actions">
       <button class="wrong-practice-btn" onclick="practiceWrongQuestions()">🎯 重做错题</button>
-      <button class="wrong-ai-btn" onclick="showAITutor()">🤖 AI讲解</button>
+      <button class="wrong-ai-btn" id="aiTutorBtn" onclick="showAITutor()">🤖 AI讲解</button>
     </div>
   </div>
 </div>`;
@@ -5332,6 +5332,29 @@ function addWrongQuestionStyles() {
 }
 .wrong-item-correct {
   color: #4caf50;
+}
+
+/* ====== 错题「去看演示」按钮 ====== */
+.wrong-sim-row {
+  margin-top: 10px; padding-top: 9px;
+  border-top: 1px dashed rgba(255,255,255,.12);
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.wrong-sim-label {
+  font-size: .74em; color: rgba(255,255,255,.45); letter-spacing: .3px;
+}
+.wrong-sim-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: .78em; font-weight: 600; color: #fff;
+  background: color-mix(in srgb, var(--sc, #4EA8DE) 26%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sc, #4EA8DE) 55%, transparent);
+  border-radius: 999px; padding: 4px 12px;
+  text-decoration: none; cursor: pointer;
+  transition: background .18s, transform .18s;
+}
+.wrong-sim-btn:hover {
+  background: color-mix(in srgb, var(--sc, #4EA8DE) 45%, transparent);
+  transform: translateY(-1px);
 }
 .wrong-item-delete {
   position: absolute;
@@ -5582,8 +5605,44 @@ function renderWrongQuestionList() {
   list.innerHTML = html;
 }
 
+// ====== 错题 → 3D 实验映射 ======
+// 按知识点关键词匹配，命中就给一个「去看演示」的入口
+var SIM_RULES = [
+  { kw: ['电路', '导体', '绝缘', '电流', '开关', '电池', '灯泡', '串联', '并联', '导电'],
+    name: '电路乐园', icon: '⚡', color: '#4EA8DE', url: 'https://xixitime.cn/circuit/' },
+  { kw: ['杠杆', '滑轮', '斜面', '轮轴', '机械', '钳子', '省力', '轮轴', '支点'],
+    name: '杠杆与机械', icon: '⚖️', color: '#5B8DEF', url: 'https://xixitime.cn/jixie/' },
+  { kw: ['地球', '自转', '公转', '昼夜', '四季', '月相', '太阳系', '星空', '时区'],
+    name: '地球运动', icon: '🌏', color: '#3FA796', url: 'https://xixitime.cn/earth/' },
+  { kw: ['分子', '原子', '物质', '溶解', '三态', '气体', '液体', '固体', '变化'],
+    name: '分子结构', icon: '🧬', color: '#9B7EDE', url: 'https://xixitime.cn/molecule/' },
+  { kw: ['土壤', '植物', '光照', '浇水', '生长', '湿度', '温度对', '发芽', '种植'],
+    name: '智慧农场大屏', icon: '🌱', color: '#5EA469', url: 'https://xixitime.cn/zhongzhi/' }
+];
+
+function matchSim(lessonName, questionText) {
+  var hay = ((lessonName || '') + ' ' + (questionText || ''));
+  for (var i = 0; i < SIM_RULES.length; i++) {
+    var r = SIM_RULES[i];
+    for (var j = 0; j < r.kw.length; j++) {
+      if (hay.indexOf(r.kw[j]) !== -1) return r;
+    }
+  }
+  return null;
+}
+
+function buildSimRow(lessonName, questionText) {
+  var sim = matchSim(lessonName, questionText);
+  if (!sim) return '';
+  return '<div class="wrong-sim-row">' +
+    '<span class="wrong-sim-label">卡住了？</span>' +
+    '<a class="wrong-sim-btn" style="--sc:' + sim.color + '" href="' + sim.url + '" target="_blank" rel="noopener">' +
+      sim.icon + ' 去看「' + sim.name + '」' +
+    '</a>' +
+  '</div>';
+}
+
 function buildSyncedWrongItem(w, idx) {
-  // 转义防止XSS
   var escDiv = document.createElement('div');
   function esc(s) { if (!s) return ''; escDiv.textContent = s; return escDiv.innerHTML; }
 
@@ -5661,6 +5720,7 @@ function buildSyncedWrongItem(w, idx) {
       '<span class="synced-wrong-user">❌ 你的答案: ' + esc(userAnsDisplay) + '</span>' +
       '<span class="synced-wrong-correct">✅ 正确答案: ' + esc(w.correctAnswer || '未知') + '</span>' +
     '</div>' +
+    buildSimRow(w.lessonName || w.materialTitle, w.question) +
   '</div>';
 }
 
@@ -5679,6 +5739,7 @@ function buildLocalWrongItem(w, idx) {
       '<span class="wrong-item-user"><img src="../../icons/cross.png" class="icon-24"> 你的答案: ' + esc(w.userAnswer) + '</span>' +
       '<span class="wrong-item-correct"><img src="../../icons/check.png" class="icon-24"> 正确答案: ' + esc(w.correctAnswer) + '</span>' +
     '</div>' +
+    buildSimRow(w.lessonName, w.question) +
   '</div>';
 }
 
