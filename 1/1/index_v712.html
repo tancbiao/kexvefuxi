@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -2304,7 +2304,7 @@ function showLevelSelect() {
 function loadCurrentCourseData(callback) {
   if (!currentCourse) return callback && callback();
   var script = document.createElement('script');
-  var dataFile = '../../data/' + currentCourse.grade + '-' + currentCourse.sem + '-lessons.js?v=20260507';
+  var dataFile = '../../data/' + currentCourse.grade + '-' + currentCourse.sem + '-lessons.js?v=20261204';
   script.src = dataFile;
   script.onload = function() {
     var key = 'QUESTION_BANK_' + currentCourse.grade + '_' + currentCourse.sem + '_LESSONS';
@@ -2702,7 +2702,7 @@ function startCourse(grade, sem) {
   
   // 动态创建 script 标签加载题库
   var script = document.createElement('script');
-  var dataFile = '../../data/' + grade + '-' + sem + '-lessons.js?v=20260507';
+  var dataFile = '../../data/' + grade + '-' + sem + '-lessons.js?v=20261204';
   script.src = dataFile;
   script.onload = function() {
     var key = 'QUESTION_BANK_' + grade + '_' + sem + '_LESSONS';
